@@ -65,3 +65,31 @@ def test_rag_prompt_injection_delimited_and_escaped(
         assert usr_prompt.count("</untrusted_evidence_data>") == 1
     finally:
         app.dependency_overrides.pop(get_llm_service, None)
+
+
+def test_upload_blocks_spoofed_executable_and_invalid_pdf_magic(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    _, inv_headers = create_user_with_headers(
+        db_session, name="Inv Up", email="inv_sec2@forensiq.lab", role=UserRole.INVESTIGATOR
+    )
+    case_id = client.post(
+        "/api/v1/cases", headers=inv_headers, json={"title": "Spoof Upload Case"}
+    ).json()["id"]
+
+    # Executable bytes disguised as text/plain
+    spoof_exe = client.post(
+        f"/api/v1/cases/{case_id}/evidence",
+        headers=inv_headers,
+        files={"file": ("payload.exe", b"MZ\x90\x00\x03\x00", "text/plain")},
+    )
+    assert spoof_exe.status_code == 400
+
+    # Non-PDF bytes disguised as application/pdf
+    fake_pdf = client.post(
+        f"/api/v1/cases/{case_id}/evidence",
+        headers=inv_headers,
+        files={"file": ("report.pdf", b"not a real pdf header", "application/pdf")},
+    )
+    assert fake_pdf.status_code == 400

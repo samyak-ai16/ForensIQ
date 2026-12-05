@@ -65,6 +65,7 @@ async def upload_evidence(
         file,
         storage_dir=storage_dir,
         max_bytes=settings.MAX_UPLOAD_BYTES,
+        content_type=content_type,
     )
 
     extracted_text = extract_text_from_file(Path(storage_path), safe_name, content_type)
