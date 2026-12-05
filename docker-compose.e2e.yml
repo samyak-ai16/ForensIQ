@@ -1,0 +1,5 @@
+# E2E override: bind-mount evidence storage so Playwright can tamper with a stored artifact on disk.
+services:
+  api:
+    volumes:
+      - ./backend/storage/evidence:/app/storage/evidence

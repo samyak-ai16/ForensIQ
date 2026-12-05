@@ -1,0 +1,106 @@
+name: ForensIQ CD
+
+on:
+  workflow_run:
+    workflows: ["ForensIQ CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-containers:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/forensiq-api:latest
+            ghcr.io/${{ github.repository_owner }}/forensiq-api:${{ github.sha }}
+
+      - name: Build and push Web image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          build-args: |
+            VITE_API_BASE_URL=${{ vars.PROD_API_BASE_URL || 'http://localhost:8000/api/v1' }}
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/forensiq-web:latest
+            ghcr.io/${{ github.repository_owner }}/forensiq-web:${{ github.sha }}
+
+  deploy-backend:
+    runs-on: ubuntu-latest
+    needs: [publish-containers]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Trigger Render deploy hook (if configured)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsSL -X POST "$RENDER_DEPLOY_HOOK_URL"
+          else
+            echo "RENDER_DEPLOY_HOOK_URL not configured; skipping Render trigger."
+          fi
+
+      - name: Deploy backend to Railway (if RAILWAY_TOKEN configured)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+        run: |
+          if [ -n "$RAILWAY_TOKEN" ] && [ -n "$RAILWAY_SERVICE_ID" ]; then
+            npm install -g @railway/cli
+            railway up --service "$RAILWAY_SERVICE_ID" --detach ./backend
+          else
+            echo "RAILWAY_TOKEN / RAILWAY_SERVICE_ID not configured; skipping Railway deploy."
+          fi
+
+  deploy-frontend-vercel:
+    runs-on: ubuntu-latest
+    needs: [publish-containers]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Deploy production frontend to Vercel (if VERCEL_TOKEN configured)
+        working-directory: frontend
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VITE_API_BASE_URL: ${{ vars.PROD_API_BASE_URL }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            npm ci
+            npx vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+            npx vercel build --prod --token="$VERCEL_TOKEN"
+            npx vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          else
+            echo "Vercel credentials not configured in repository secrets; skipping Vercel deploy."
+          fi

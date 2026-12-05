@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — ForensIQ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1220',
+        'on-surface': '#F1F5F9',
+        'surface-container': '#111A2E',
+        'on-surface-container': '#F1F5F9',
+        'surface-container-high': '#17223B',
+        'on-surface-container-high': '#F1F5F9',
+        'surface-container-low': '#0E1627',
+        'on-surface-container-low': '#CBD5E1',
+        'on-surface-muted': '#94A3B8',
+        'on-surface-subtle': '#64748B',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+        'primary': '#14B8A6',
+        'on-primary': '#00201C',
+        'primary-container': '#003731',
+        'on-primary-container': '#71F8E4',
+        'ai': '#8B5CF6',
+        'on-ai': '#050811',
+        'ai-button': '#6D28D9',
+        'on-ai-button': '#FFFFFF',
+        'ai-container': '#23005C',
+        'on-ai-container': '#D0BCFF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#4EDEA3',
+        'warning': '#F59E0B',
+        'on-warning': '#1A0D00',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFB95F',
+        'danger': '#EF4444',
+        'on-danger': '#1A0002',
+        'danger-container': '#410004',
+        'on-danger-container': '#FFB3AD',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar (Collapsible) -->
+    <aside id="app-sidebar" class="hidden lg:flex flex-col w-60 min-h-[1024px] bg-surface-container border-r border-outline-variant shrink-0 transition-all duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center justify-between border-b border-outline-variant">
+        <a href="#" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <div class="w-8 h-8 rounded-md bg-primary-container border border-primary/40 flex items-center justify-center text-primary shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9.5 11.5a2.5 2.5 0 0 1 5 0v1.5"></path>
+              <path d="M12 11.5v3"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="title-md" class="sidebar-label font-title text-title-md text-on-surface tracking-tight">ForensIQ</span>
+        </a>
+        <button id="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" class="w-7 h-7 rounded-md inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+        </button>
+      </div>
+
+      <nav aria-label="Primary navigation" class="flex-1 p-3 flex flex-col gap-1">
+        <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded-md bg-primary-container text-on-primary-container font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg" class="sidebar-label">Dashboard</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">folder_managed</span>
+          <span data-design-text-token="label-lg" class="sidebar-label">Cases</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">link</span>
+          <span data-design-text-token="label-lg" class="sidebar-label">Ledger Audit</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">manage_accounts</span>
+          <span data-design-text-token="label-lg" class="sidebar-label">User Management</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-outline-variant">
+        <div class="px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="sidebar-label font-mono text-mono-sm text-on-surface-muted">Node #04 · Synced</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-16 px-4 lg:px-6 bg-surface-container border-b border-outline-variant flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 flex-1 max-w-xl">
+          <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" class="lg:hidden w-9 h-9 rounded-md inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" aria-label="Global search" placeholder="Search cases, SHA-256 hashes, or evidence items..." class="w-full pl-9 pr-12 py-1.5 rounded-md bg-surface-container-low border border-outline text-body-sm text-on-surface placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary">
+            <span data-design-text-token="mono-sm" class="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-muted">⌘K</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" aria-label="Notifications (2 unread)" class="relative w-9 h-9 rounded-md inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums inline-flex items-center justify-center">
+              <span data-design-text-token="label-sm">2</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-outline-variant" aria-hidden="true"></div>
+
+          <button type="button" class="flex items-center gap-2.5 px-2 py-1 rounded-md hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+            <div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline flex items-center justify-center font-label text-label-sm text-on-surface">MV</div>
+            <div class="hidden sm:flex flex-col items-start">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-none">Maya Vance</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container mt-0.5">Investigator</span>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted hidden sm:inline-block" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Security Operations Dashboard</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-0.5">Real-time custody telemetry and active forensic caseload.</p>
+          </div>
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">New Case</span>
+          </button>
+        </div>
+
+        <!-- Prominent Integrity Status Panel -->
+        <section id="integrity-panel" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-success/40 rounded-lg p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-lg bg-success-container border border-success/40 flex items-center justify-center text-success shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified_user</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Integrity Status: Ledger verified</h2>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container border border-success/30">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">1,248 / 1,248 Entries Intact</span>
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+                Last full chain sweep completed <span class="font-mono text-mono-sm text-on-surface tabular-nums">2026-01-14 09:40:12 UTC</span> · Head hash <span class="font-mono text-mono-sm text-primary">e8a4f19b...7d3192c0</span>
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <button type="button" class="px-3.5 py-2 rounded-md bg-surface-container-high text-on-surface border border-outline font-label text-label-lg hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Run Chain Verification</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Stat Cards -->
+        <section aria-label="Key metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Open Cases</h3>
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">folder_open</span>
+            </header>
+            <div>
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">14</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-1">3 critical priority</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Evidence Items</h3>
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">inventory_2</span>
+            </header>
+            <div>
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">382</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-1">+24 ingested this week</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Pending Transfers</h3>
+              <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">swap_horiz</span>
+            </header>
+            <div>
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">5</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container mt-1">2 awaiting supervisor sign-off</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted">Integrity Alerts</h3>
+              <span class="material-symbols-outlined text-[20px] text-danger" aria-hidden="true">gpp_maybe</span>
+            </header>
+            <div>
+              <p data-design-text-token="display-lg" class="font-display text-display-lg text-danger tabular-nums">1</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-danger-container mt-1">FIQ-2026-014 · chat_export.json</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Cases by Status Donut Chart -->
+          <article class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Cases by Status</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">28 total active &amp; archived cases</p>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">donut_large</span>
+            </header>
+
+            <div class="flex flex-col sm:flex-row items-center gap-6 py-2">
+              <div class="relative w-40 h-40 shrink-0">
+                <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" role="img" aria-label="Donut chart showing 14 Active, 6 In Review, 5 On Hold, and 3 Closed cases">
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#1E293B" stroke-width="14"></circle>
+                  <!-- Active: 50% (14/28) = 144.5 of 289 -->
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#14B8A6" stroke-width="14" stroke-dasharray="144.5 289" stroke-dashoffset="0"></circle>
+                  <!-- In Review: 21.4% (6/28) = 61.9 -->
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#8B5CF6" stroke-width="14" stroke-dasharray="61.9 289" stroke-dashoffset="-144.5"></circle>
+                  <!-- On Hold: 17.9% (5/28) = 51.6 -->
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#F59E0B" stroke-width="14" stroke-dasharray="51.6 289" stroke-dashoffset="-206.4"></circle>
+                  <!-- Closed: 10.7% (3/28) = 31.0 -->
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#10B981" stroke-width="14" stroke-dasharray="31.0 289" stroke-dashoffset="-258.0"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">28</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Total</span>
+                </div>
+              </div>
+
+              <ul class="flex-1 w-full flex flex-col gap-2.5">
+                <li class="flex items-center justify-between text-body-sm">
+                  <span class="flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span><span data-design-text-token="body-sm">Active Investigation</span></span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">14</span>
+                </li>
+                <li class="flex items-center justify-between text-body-sm">
+                  <span class="flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-ai"></span><span data-design-text-token="body-sm">Supervisor Review</span></span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">6</span>
+                </li>
+                <li class="flex items-center justify-between text-body-sm">
+                  <span class="flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span><span data-design-text-token="body-sm">Legal Hold</span></span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">5</span>
+                </li>
+                <li class="flex items-center justify-between text-body-sm">
+                  <span class="flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-success"></span><span data-design-text-token="body-sm">Closed &amp; Archived</span></span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">3</span>
+                </li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Evidence Uploaded Per Week Bar Chart -->
+          <article class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Evidence Uploaded per Week</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">SHA-256 hashed ingests across the last 6 weeks</p>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">Peak: 42 items</span>
+            </header>
+
+            <div class="grid grid-cols-6 gap-3 items-end h-44 pt-4 border-b border-outline-variant pb-2">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">18</span>
+                <div class="w-full max-w-[40px] rounded-t-md bg-primary/40 border border-primary/50" style="height: 38%;"></div>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">29</span>
+                <div class="w-full max-w-[40px] rounded-t-md bg-primary/55 border border-primary/60" style="height: 62%;"></div>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">22</span>
+                <div class="w-full max-w-[40px] rounded-t-md bg-primary/45 border border-primary/50" style="height: 48%;"></div>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">42</span>
+                <div class="w-full max-w-[40px] rounded-t-md bg-primary border border-primary" style="height: 88%;"></div>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">31</span>
+                <div class="w-full max-w-[40px] rounded-t-md bg-primary/65 border border-primary/70" style="height: 66%;"></div>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">24</span>
+                <div class="w-full max-w-[40px] rounded-t-md bg-primary/80 border border-primary" style="height: 52%;"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-6 gap-3 text-center">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">W49</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">W50</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">W51</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">W52</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">W01</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">W02</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Recent Activity Feed from Custody Ledger -->
+        <section class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden">
+          <header class="px-6 py-4 border-b border-outline-variant flex items-center justify-between gap-4">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recent Activity</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Latest immutable entries appended to the custody ledger</p>
+            </div>
+            <a href="#" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">View full ledger</a>
+          </header>
+
+          <ul class="divide-y divide-outline-variant">
+            <li class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-high/40 transition-colors duration-state-change">
+              <div class="flex items-start sm:items-center gap-3">
+                <span class="w-8 h-8 rounded-md bg-danger-container border border-danger/40 text-danger inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">gpp_bad</span>
+                </span>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                    Hash verification failed on <span class="font-mono text-mono-sm text-on-surface">chat_export.json</span> in <span class="font-mono text-mono-sm text-primary">FIQ-2026-014</span>
+                  </p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Triggered by Maya Vance · Automated SHA-256 sweep</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pl-11 sm:pl-0 shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted px-2 py-0.5 rounded-sm bg-surface-container-low border border-outline-variant">b7d2...91f4</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">09:42:18 UTC</span>
+              </div>
+            </li>
+
+            <li class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-high/40 transition-colors duration-state-change">
+              <div class="flex items-start sm:items-center gap-3">
+                <span class="w-8 h-8 rounded-md bg-success-container border border-success/40 text-success inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+                </span>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                    Evidence ingested: <span class="font-mono text-mono-sm text-on-surface">usb_history.csv</span> in <span class="font-mono text-mono-sm text-primary">FIQ-2026-014</span>
+                  </p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Uploaded by D. Kovács · 1.84 MB</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pl-11 sm:pl-0 shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted px-2 py-0.5 rounded-sm bg-surface-container-low border border-outline-variant">4c19...0e88</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">08:15:04 UTC</span>
+              </div>
+            </li>
+
+            <li class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container-high/40 transition-colors duration-state-change">
+              <div class="flex items-start sm:items-center gap-3">
+                <span class="w-8 h-8 rounded-md bg-primary-container border border-primary/40 text-primary inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">swap_horiz</span>
+                </span>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                    Custody transferred for <span class="font-mono text-mono-sm text-on-surface">auth.log</span> to Supervisor R. Patel
+                  </p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Reason: Secondary log correlation review</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pl-11 sm:pl-0 shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted px-2 py-0.5 rounded-sm bg-surface-container-low border border-outline-variant">9a03...55d1</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">Yesterday 17:50 UTC</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const sidebar = document.getElementById('app-sidebar');
+      const collapseBtn = document.getElementById('sidebar-collapse-btn');
+      if (sidebar && collapseBtn) {
+        collapseBtn.addEventListener('click', function () {
+          const isCollapsed = sidebar.classList.contains('w-16');
+          sidebar.classList.toggle('w-60', isCollapsed);
+          sidebar.classList.toggle('w-16', !isCollapsed);
+          sidebar.querySelectorAll('.sidebar-label').forEach(function (el) {
+            el.classList.toggle('hidden', !isCollapsed);
+          });
+          collapseBtn.querySelector('.material-symbols-outlined').textContent = isCollapsed ? 'chevron_left' : 'chevron_right';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

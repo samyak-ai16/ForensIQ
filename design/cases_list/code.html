@@ -1,0 +1,420 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cases — ForensIQ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1220',
+        'on-surface': '#F1F5F9',
+        'surface-container': '#111A2E',
+        'on-surface-container': '#F1F5F9',
+        'surface-container-high': '#17223B',
+        'on-surface-container-high': '#F1F5F9',
+        'surface-container-low': '#0E1627',
+        'on-surface-container-low': '#CBD5E1',
+        'on-surface-muted': '#94A3B8',
+        'on-surface-subtle': '#64748B',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+        'primary': '#14B8A6',
+        'on-primary': '#00201C',
+        'primary-container': '#003731',
+        'on-primary-container': '#71F8E4',
+        'ai': '#8B5CF6',
+        'on-ai': '#050811',
+        'ai-button': '#6D28D9',
+        'on-ai-button': '#FFFFFF',
+        'ai-container': '#23005C',
+        'on-ai-container': '#D0BCFF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#4EDEA3',
+        'warning': '#F59E0B',
+        'on-warning': '#1A0D00',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFB95F',
+        'danger': '#EF4444',
+        'on-danger': '#1A0002',
+        'danger-container': '#410004',
+        'on-danger-container': '#FFB3AD',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar (Identical App Shell) -->
+    <aside id="app-sidebar" class="hidden lg:flex flex-col w-60 min-h-[1024px] bg-surface-container border-r border-outline-variant shrink-0 transition-all duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-4 flex items-center justify-between border-b border-outline-variant">
+        <a href="#" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+          <div class="w-8 h-8 rounded-md bg-primary-container border border-primary/40 flex items-center justify-center text-primary shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9.5 11.5a2.5 2.5 0 0 1 5 0v1.5"></path>
+              <path d="M12 11.5v3"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="title-md" class="sidebar-label font-title text-title-md text-on-surface tracking-tight">ForensIQ</span>
+        </a>
+        <button id="sidebar-collapse-btn" type="button" aria-label="Collapse sidebar" class="w-7 h-7 rounded-md inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+        </button>
+      </div>
+
+      <nav aria-label="Primary navigation" class="flex-1 p-3 flex flex-col gap-1">
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg" class="sidebar-label">Dashboard</span>
+        </a>
+        <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded-md bg-primary-container text-on-primary-container font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">folder_managed</span>
+          <span data-design-text-token="label-lg" class="sidebar-label">Cases</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">link</span>
+          <span data-design-text-token="label-lg" class="sidebar-label">Ledger Audit</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">manage_accounts</span>
+          <span data-design-text-token="label-lg" class="sidebar-label">User Management</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-outline-variant">
+        <div class="px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="sidebar-label font-mono text-mono-sm text-on-surface-muted">Node #04 · Synced</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar (Identical App Shell) -->
+      <header class="h-16 px-4 lg:px-6 bg-surface-container border-b border-outline-variant flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 flex-1 max-w-xl">
+          <button type="button" aria-label="Open navigation menu" class="lg:hidden w-9 h-9 rounded-md inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" aria-label="Global search" placeholder="Search cases, SHA-256 hashes, or evidence items..." class="w-full pl-9 pr-12 py-1.5 rounded-md bg-surface-container-low border border-outline text-body-sm text-on-surface placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary">
+            <span data-design-text-token="mono-sm" class="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-muted">⌘K</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" aria-label="Notifications (2 unread)" class="relative w-9 h-9 rounded-md inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums inline-flex items-center justify-center">
+              <span data-design-text-token="label-sm">2</span>
+            </span>
+          </button>
+
+          <div class="h-6 w-px bg-outline-variant" aria-hidden="true"></div>
+
+          <button type="button" class="flex items-center gap-2.5 px-2 py-1 rounded-md hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+            <div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline flex items-center justify-center font-label text-label-sm text-on-surface">MV</div>
+            <div class="hidden sm:flex flex-col items-start">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface leading-none">Maya Vance</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container mt-0.5">Investigator</span>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-muted hidden sm:inline-block" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Cases</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mt-0.5">Active forensic investigations and chain-of-custody containers.</p>
+          </div>
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">New Case</span>
+          </button>
+        </div>
+
+        <!-- Searchable, Filterable Cases Table -->
+        <section data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden">
+          <!-- Filter Bar -->
+          <div class="p-4 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+            <div class="relative w-full sm:w-80">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+              <input id="case-search" type="text" aria-label="Filter cases" placeholder="Filter by Case ID, title, or investigator..." class="w-full pl-9 pr-3 py-1.5 rounded-md bg-surface-container-low border border-outline text-body-sm text-on-surface placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select aria-label="Filter by status" class="px-3 py-1.5 rounded-md bg-surface-container-low border border-outline text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="all">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="review">In Review</option>
+                <option value="hold">Legal Hold</option>
+                <option value="closed">Closed</option>
+              </select>
+              <select aria-label="Filter by priority" class="px-3 py-1.5 rounded-md bg-surface-container-low border border-outline text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="all">All Priorities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-high border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3 text-label-sm font-label text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Case ID</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-label-sm font-label text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Title</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-label-sm font-label text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Status</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-label-sm font-label text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Priority</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-label-sm font-label text-on-surface-muted uppercase tracking-wider whitespace-nowrap">
+                    <span data-design-text-token="label-sm">Assigned To</span>
+                  </th>
+                  <th scope="col" aria-sort="descending" class="px-4 py-3 text-label-sm font-label text-primary uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Updated</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <a href="#" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary hover:underline">FIQ-2026-014</a>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Insider Data Exfiltration</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">12 evidence items · 1 integrity alert</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container border border-primary/30">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-danger-container text-on-danger-container border border-danger/40">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Critical</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Maya Vance</span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">2026-01-14 09:42 UTC</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <a href="#" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary hover:underline">FIQ-2026-013</a>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Ransomware Lateral Movement — Finance VLAN</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">28 evidence items · All verified</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ai-container text-on-ai-container border border-ai/30">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">In Review</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-warning/30">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">High</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">D. Kovács</span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">2026-01-13 18:14 UTC</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <a href="#" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary hover:underline">FIQ-2026-011</a>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Compromised Service Account — Cloud KMS</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">9 evidence items · All verified</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container border border-primary/30">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-warning/30">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">High</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">R. Patel</span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">2026-01-12 14:09 UTC</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <a href="#" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary hover:underline">FIQ-2026-009</a>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Executive Phishing &amp; OAuth Token Theft</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">17 evidence items · All verified</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-warning/30">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Legal Hold</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface border border-outline">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Medium</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Maya Vance</span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">2026-01-10 11:30 UTC</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <a href="#" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary hover:underline">FIQ-2025-118</a>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Endpoint USB Mass Storage Policy Breach</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">6 evidence items · Report signed</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container border border-success/30">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Closed</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-muted border border-outline">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Low</span>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">S. Chen</span>
+                  </td>
+                  <td class="px-4 py-3.5 whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">2025-12-28 16:05 UTC</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="px-4 py-3 border-t border-outline-variant flex flex-wrap items-center justify-between gap-3">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Showing 1–5 of 28 cases</span>
+            <div class="flex items-center gap-2">
+              <button type="button" disabled class="px-3 py-1 rounded-md border border-outline-variant bg-surface-container-low text-on-surface-muted font-label text-label-lg cursor-not-allowed">Previous</button>
+              <button type="button" class="px-3 py-1 rounded-md border border-primary bg-primary-container text-on-primary-container font-mono text-mono-sm">1</button>
+              <button type="button" class="px-3 py-1 rounded-md border border-outline bg-surface-container-high text-on-surface font-mono text-mono-sm hover:bg-surface-container-low">2</button>
+              <button type="button" class="px-3 py-1 rounded-md border border-outline bg-surface-container-high text-on-surface font-mono text-mono-sm hover:bg-surface-container-low">3</button>
+              <button type="button" class="px-3 py-1 rounded-md border border-outline bg-surface-container-high text-on-surface font-label text-label-lg hover:bg-surface-container-low">Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

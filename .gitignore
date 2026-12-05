@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & local state
+.env
+backend/.env
+frontend/.env
+mcp_server/.env
+*.db
+*.sqlite3
+backend/storage/
+storage/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+backend/coverage.xml
+.coverage
+
+# IDE
+.vscode/
+.idea/
