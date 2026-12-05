@@ -28,7 +28,7 @@ from app.schemas.evidence import (
     EvidenceVerifyOut,
 )
 from app.services.hashing import compute_file_sha256, stream_save_and_hash
-from app.services.ledger_service import append_custody_entry
+from app.services.ledger_service import append_custody_entry, ledger_write_lock
 from app.services.llm_service import LLMService, get_llm_service
 from app.services.n8n_notifier import ForensicEventType, N8nNotifier, get_n8n_notifier
 from app.services.rag_service import extract_text_from_file, index_source_text
@@ -83,14 +83,6 @@ async def upload_evidence(
     db.add(evidence)
     db.flush()
 
-    append_custody_entry(
-        db,
-        evidence_id=evidence.id,
-        action=CustodyAction.UPLOAD,
-        performed_by=current_user.id,
-        details={"filename": safe_name, "sha256": sha256_hex, "size_bytes": size_bytes},
-    )
-
     if extracted_text:
         try:
             index_source_text(
@@ -104,7 +96,15 @@ async def upload_evidence(
         except HTTPException as exc:
             logger.warning("Skipping evidence embedding indexing (status=%s)", exc.status_code)
 
-    db.commit()
+    with ledger_write_lock(db):
+        append_custody_entry(
+            db,
+            evidence_id=evidence.id,
+            action=CustodyAction.UPLOAD,
+            performed_by=current_user.id,
+            details={"filename": safe_name, "sha256": sha256_hex, "size_bytes": size_bytes},
+            commit=True,
+        )
     db.refresh(evidence)
     return evidence
 
@@ -145,8 +145,8 @@ def get_evidence(
         action=CustodyAction.VIEW,
         performed_by=current_user.id,
         details={"filename": evidence.filename},
+        commit=True,
     )
-    db.commit()
     db.refresh(evidence)
     return evidence
 
@@ -174,8 +174,8 @@ def download_evidence(
         action=CustodyAction.DOWNLOAD,
         performed_by=current_user.id,
         details={"filename": evidence.filename},
+        commit=True,
     )
-    db.commit()
 
     return FileResponse(
         path=file_path,
@@ -217,8 +217,8 @@ def verify_evidence(
             "expected_sha256": evidence.sha256,
             "computed_sha256": computed_hash,
         },
+        commit=True,
     )
-    db.commit()
 
     if not match:
         case = db.get(Case, evidence.case_id)
@@ -264,24 +264,24 @@ def transfer_evidence_custody(
             detail="Target custodian user not found or inactive",
         )
 
-    case = db.get(Case, evidence.case_id)
-    if case is not None:
-        case.assigned_to = target_user.id
-        case.updated_at = datetime.now(UTC)
+    with ledger_write_lock(db):
+        case = db.get(Case, evidence.case_id)
+        if case is not None:
+            case.assigned_to = target_user.id
+            case.updated_at = datetime.now(UTC)
 
-    entry = append_custody_entry(
-        db,
-        evidence_id=evidence.id,
-        action=CustodyAction.TRANSFER,
-        performed_by=current_user.id,
-        details={
-            "to_user_id": str(target_user.id),
-            "to_user_email": target_user.email,
-            "reason": payload.reason.strip(),
-        },
-    )
-    db.commit()
-    db.refresh(entry)
+        entry = append_custody_entry(
+            db,
+            evidence_id=evidence.id,
+            action=CustodyAction.TRANSFER,
+            performed_by=current_user.id,
+            details={
+                "to_user_id": str(target_user.id),
+                "to_user_email": target_user.email,
+                "reason": payload.reason.strip(),
+            },
+            commit=True,
+        )
 
     notifier.notify(
         ForensicEventType.CUSTODY_TRANSFER,

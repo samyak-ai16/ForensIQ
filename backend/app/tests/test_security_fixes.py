@@ -132,3 +132,89 @@ def test_report_pdf_escapes_xml_special_chars_without_500(
         assert pdf_resp.content.startswith(b"%PDF-")
     finally:
         app.dependency_overrides.pop(get_llm_service, None)
+
+
+def test_concurrent_append_custody_entries_never_fork_chain(tmp_path) -> None:
+    import threading
+    import uuid
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+
+    from app.core.security import hash_password
+    from app.db.base import Base
+    from app.db.models.case import Case
+    from app.db.models.custody_log import CustodyAction
+    from app.db.models.evidence import Evidence
+    from app.db.models.user import User, UserRole
+    from app.services.ledger_service import append_custody_entry, verify_ledger_chain
+
+    db_file = tmp_path / "concurrent_ledger.db"
+    engine = create_engine(
+        f"sqlite:///{db_file}",
+        connect_args={"check_same_thread": False, "timeout": 30},
+    )
+    Base.metadata.create_all(bind=engine)
+    SessionFactory = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+
+    with SessionFactory() as setup_db:
+        user = User(
+            name="Concurrent User",
+            email="conc@forensiq.lab",
+            password_hash=hash_password("Pass123!"),
+            role=UserRole.INVESTIGATOR,
+            is_active=True,
+        )
+        setup_db.add(user)
+        setup_db.flush()
+        case = Case(
+            case_number=f"FIQ-CONC-{uuid.uuid4().hex[:6]}",
+            title="Concurrent Case",
+            created_by=user.id,
+        )
+        setup_db.add(case)
+        setup_db.flush()
+        ev = Evidence(
+            case_id=case.id,
+            filename="conc.log",
+            content_type="text/plain",
+            size_bytes=10,
+            storage_path="/tmp/conc.log",
+            sha256="a" * 64,
+            uploaded_by=user.id,
+        )
+        setup_db.add(ev)
+        setup_db.commit()
+        user_id = user.id
+        ev_id = ev.id
+
+    barrier = threading.Barrier(2)
+    errors: list[Exception] = []
+
+    def worker(idx: int) -> None:
+        try:
+            with SessionFactory() as session:
+                barrier.wait(timeout=5)
+                append_custody_entry(
+                    session,
+                    evidence_id=ev_id,
+                    action=CustodyAction.VERIFY,
+                    performed_by=user_id,
+                    details={"worker": idx},
+                    commit=True,
+                )
+        except Exception as exc:  # pragma: no cover
+            errors.append(exc)
+
+    t1 = threading.Thread(target=worker, args=(1,))
+    t2 = threading.Thread(target=worker, args=(2,))
+    t1.start()
+    t2.start()
+    t1.join()
+    t2.join()
+
+    assert not errors
+    with SessionFactory() as check_db:
+        result = verify_ledger_chain(check_db)
+        assert result.valid is True
+        assert result.checked_entries == 2
