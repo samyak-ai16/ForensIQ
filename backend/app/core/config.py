@@ -2,8 +2,11 @@
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_INSECURE_DEFAULT_JWT_SECRET = "dev-insecure-secret-change-in-production"
+_ALLOWED_JWT_ALGORITHMS = {"HS256", "HS384", "HS512"}
 
 
 class Settings(BaseSettings):
@@ -62,6 +65,19 @@ class Settings(BaseSettings):
     N8N_TIMEOUT_SECONDS: float = 3.0
     N8N_MAX_RETRIES: int = 2
     FRONTEND_BASE_URL: str = "http://localhost:5173"
+
+    @model_validator(mode="after")
+    def _validate_security_settings(self) -> "Settings":
+        if self.JWT_ALGORITHM not in _ALLOWED_JWT_ALGORITHMS:
+            raise ValueError(f"Unsupported JWT_ALGORITHM: {self.JWT_ALGORITHM}")
+        if self.ENVIRONMENT.strip().lower() == "production" and (
+            self.JWT_SECRET_KEY == _INSECURE_DEFAULT_JWT_SECRET
+            or len(self.JWT_SECRET_KEY.strip()) < 32
+        ):
+            raise ValueError(
+                "JWT_SECRET_KEY must be a non-default secret of at least 32 chars in production"
+            )
+        return self
 
 
 @lru_cache
