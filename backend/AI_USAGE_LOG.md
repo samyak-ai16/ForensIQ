@@ -75,4 +75,18 @@ This log records AI-assisted generation and scaffolding across the ForensIQ back
   - Attach a persistent disk or S3-compatible bucket before storing real evidence in cloud environments.
 - **Reason:** Standardized reproducible single-command demo execution and documented ephemeral disk risks and free-tier cloud deployment parameters cleanly.
 
+---
+
+## Entry 6 — Security & Code Review Remediation
+
+- **Tool:** Antigravity AI coding assistant
+- **Date:** 2026-12-05
+- **Task:** Full codebase security and code-quality audit, plus six separate remediation commits with regression tests (`test_security_fixes.py`) covering RAG prompt-injection delimiting/escaping, upload magic-byte & executable-spoofing blocking, ReportLab XML escaping & PDF extraction bounds, concurrent `custody_log` write locking, production JWT secret/claim validation, and Gemini `x-goog-api-key` header migration.
+- **Prompt Summary:** Review the codebase for auth/JWT, hashing, RBAC/IDOR, uploads, SQLi, prompt injection, secrets, CORS, rate limiting, error leakage, ledger races, and code quality; tabulate findings and fix Critical/High issues in separate commits with before/after tests.
+- **Output Summary:** Produced structured severity-ranked audit table and committed six targeted fixes verified by 6 new regression tests (`test_security_fixes.py`) and the full backend test suite.
+- **What I Should Validate or Change:**
+  - Review the remaining Medium/Low recommendations (e.g., `/auth/login` rate limiting, ORM-level `CustodyLog` mutation guard, `PATCH /cases/{id}` `assigned_to` role restriction) if extending beyond the current scope.
+  - Ensure `GEMINI_API_KEY` is never logged by reverse proxies or client debuggers.
+- **Reason:** Eliminated Critical and High security findings in isolated, revertible commits without altering intended application behavior.
+
 

@@ -218,3 +218,41 @@ def test_concurrent_append_custody_entries_never_fork_chain(tmp_path) -> None:
         result = verify_ledger_chain(check_db)
         assert result.valid is True
         assert result.checked_entries == 2
+
+
+def test_production_rejects_default_jwt_secret() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    from app.core.config import Settings
+
+    with pytest.raises(ValidationError):
+        Settings(
+            ENVIRONMENT="production",
+            JWT_SECRET_KEY="dev-insecure-secret-change-in-production",
+        )
+
+
+def test_gemini_sends_api_key_in_header_not_url() -> None:
+    import httpx
+
+    from app.services.llm_service import GeminiLLMService
+
+    seen: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        seen["headers"] = dict(request.headers)
+        return httpx.Response(
+            200,
+            json={"candidates": [{"content": {"parts": [{"text": "ok"}]}}]},
+        )
+
+    svc = GeminiLLMService(
+        api_key="AIza-secret-test-key",
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    out = svc.generate("sys", "user")
+    assert out == "ok"
+    assert "AIza-secret-test-key" not in str(seen["url"])
+    assert dict(seen["headers"]).get("x-goog-api-key") == "AIza-secret-test-key"

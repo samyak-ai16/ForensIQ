@@ -49,14 +49,15 @@ class GeminiLLMService(LLMService):
             )
 
     def _post(self, url: str, json_body: dict) -> httpx.Response:
+        headers = {"x-goog-api-key": self.api_key}
         if self._http_client is not None:
-            return self._http_client.post(url, json=json_body, timeout=30.0)
+            return self._http_client.post(url, json=json_body, headers=headers, timeout=30.0)
         with httpx.Client(timeout=30.0) as client:
-            return client.post(url, json=json_body)
+            return client.post(url, json=json_body, headers=headers)
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
         self._require_key()
-        url = f"{self.BASE_URL}/models/{self.chat_model}:generateContent?key={self.api_key}"
+        url = f"{self.BASE_URL}/models/{self.chat_model}:generateContent"
         payload = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -82,7 +83,7 @@ class GeminiLLMService(LLMService):
 
     def embed(self, text: str) -> list[float]:
         self._require_key()
-        url = f"{self.BASE_URL}/models/{self.embedding_model}:embedContent?key={self.api_key}"
+        url = f"{self.BASE_URL}/models/{self.embedding_model}:embedContent"
         payload = {
             "model": f"models/{self.embedding_model}",
             "content": {"parts": [{"text": text}]},
