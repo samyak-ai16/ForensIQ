@@ -93,3 +93,42 @@ def test_upload_blocks_spoofed_executable_and_invalid_pdf_magic(
         files={"file": ("report.pdf", b"not a real pdf header", "application/pdf")},
     )
     assert fake_pdf.status_code == 400
+
+
+def test_report_pdf_escapes_xml_special_chars_without_500(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    class UnescapedSummaryLLM(LLMService):
+        def generate(self, system_prompt: str, user_prompt: str) -> str:
+            return "Detected <script> & <unclosed_tag> in log payload."
+
+        def embed(self, text: str) -> list[float]:
+            return deterministic_hash_embedding(text)
+
+    app.dependency_overrides[get_llm_service] = lambda: UnescapedSummaryLLM()
+    try:
+        _, inv_headers = create_user_with_headers(
+            db_session, name="Inv RptSec", email="inv_sec3@forensiq.lab", role=UserRole.INVESTIGATOR
+        )
+        case_resp = client.post(
+            "/api/v1/cases",
+            headers=inv_headers,
+            json={
+                "title": "XSS & <bad_tag> Title",
+                "description": "Payload <img src=x> & raw angle brackets",
+            },
+        )
+        assert case_resp.status_code == 201
+        case_id = case_resp.json()["id"]
+
+        gen_resp = client.post(f"/api/v1/cases/{case_id}/report", headers=inv_headers)
+        assert gen_resp.status_code == 201
+
+        pdf_resp = client.get(
+            f"/api/v1/cases/{case_id}/report/download", headers=inv_headers
+        )
+        assert pdf_resp.status_code == 200
+        assert pdf_resp.content.startswith(b"%PDF-")
+    finally:
+        app.dependency_overrides.pop(get_llm_service, None)

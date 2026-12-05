@@ -3,6 +3,7 @@
 import io
 import uuid
 from datetime import UTC, datetime
+from xml.sax.saxutils import escape as xml_escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import LETTER
@@ -19,6 +20,10 @@ from app.services.llm_service import LLMService
 from app.services.rag_service import summarize_case
 
 
+class ReportNotFoundError(LookupError):
+    """Raised when a case has no generated AIReport record yet."""
+
+
 def build_case_report_pdf(
     case: Case,
     evidence_items: list[Evidence],
@@ -31,11 +36,14 @@ def build_case_report_pdf(
     styles = getSampleStyleSheet()
     elements = []
 
-    elements.append(Paragraph(f"ForensIQ Forensic Report — {case.case_number}", styles["Title"]))
-    elements.append(Paragraph(case.title, styles["Heading2"]))
+    elements.append(
+        Paragraph(f"ForensIQ Forensic Report — {xml_escape(case.case_number)}", styles["Title"])
+    )
+    elements.append(Paragraph(xml_escape(case.title), styles["Heading2"]))
     elements.append(
         Paragraph(
-            f"Status: <b>{case.status.value}</b> | Priority: <b>{case.priority.value}</b> | "
+            f"Status: <b>{xml_escape(case.status.value)}</b> | "
+            f"Priority: <b>{xml_escape(case.priority.value)}</b> | "
             f"Generated: {datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             styles["Normal"],
         )
@@ -43,13 +51,15 @@ def build_case_report_pdf(
     elements.append(Spacer(1, 12))
 
     elements.append(Paragraph("Case Description", styles["Heading3"]))
-    elements.append(Paragraph(case.description or "No description recorded.", styles["Normal"]))
+    elements.append(
+        Paragraph(xml_escape(case.description or "No description recorded."), styles["Normal"])
+    )
     elements.append(Spacer(1, 12))
 
     elements.append(Paragraph("AI-Assisted Executive Summary", styles["Heading3"]))
     for para in summary_text.splitlines():
         if para.strip():
-            elements.append(Paragraph(para.strip(), styles["Normal"]))
+            elements.append(Paragraph(xml_escape(para.strip()), styles["Normal"]))
     elements.append(
         Paragraph(
             "<i>Note: AI assists; cryptographic SHA-256 hashes decide authenticity.</i>",
@@ -141,7 +151,7 @@ def render_latest_report_pdf(db: Session, *, case: Case) -> tuple[AIReport, byte
         .limit(1)
     )
     if report is None:
-        raise ValueError("No report generated for this case yet")
+        raise ReportNotFoundError("No report generated for this case yet")
 
     evidence_items = list(
         db.scalars(

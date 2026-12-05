@@ -17,7 +17,11 @@ from app.schemas.ai import (
 )
 from app.services.llm_service import LLMService, get_llm_service
 from app.services.rag_service import ask_case_question, summarize_case
-from app.services.report_service import generate_and_store_report, render_latest_report_pdf
+from app.services.report_service import (
+    ReportNotFoundError,
+    generate_and_store_report,
+    render_latest_report_pdf,
+)
 
 router = APIRouter(prefix="/cases", tags=["AI & Reports"])
 
@@ -104,7 +108,7 @@ def download_case_report(
     """Render the latest AIReport for the case as a ReportLab PDF."""
     try:
         _report, pdf_bytes = render_latest_report_pdf(db, case=case)
-    except ValueError as exc:
+    except ReportNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),

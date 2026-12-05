@@ -46,14 +46,26 @@ class SourceCitation:
     snippet: str
 
 
+MAX_PDF_PAGES = 200
+MAX_EXTRACTED_CHARS = 500_000
+
+
 def extract_text_from_file(file_path: Path, filename: str, content_type: str) -> str | None:
     """Extract readable UTF-8 text from txt, log, csv, json, or pdf artifacts."""
     ext = Path(filename).suffix.lower()
     if ext == ".pdf" or content_type == "application/pdf":
         try:
             reader = PdfReader(str(file_path))
-            pages = [page.extract_text() or "" for page in reader.pages]
-            text = "\n".join(p.strip() for p in pages if p.strip())
+            pages: list[str] = []
+            total_chars = 0
+            for page in reader.pages[:MAX_PDF_PAGES]:
+                chunk = (page.extract_text() or "").strip()
+                if chunk:
+                    pages.append(chunk)
+                    total_chars += len(chunk)
+                if total_chars >= MAX_EXTRACTED_CHARS:
+                    break
+            text = "\n".join(pages)[:MAX_EXTRACTED_CHARS]
             return text or None
         except Exception:
             return None
@@ -63,7 +75,7 @@ def extract_text_from_file(file_path: Path, filename: str, content_type: str) ->
         "text/csv",
         "application/json",
     }:
-        raw = file_path.read_text(encoding="utf-8", errors="replace")
+        raw = file_path.read_text(encoding="utf-8", errors="replace")[:MAX_EXTRACTED_CHARS]
         if ext == ".json" or content_type == "application/json":
             try:
                 parsed = json.loads(raw)
