@@ -1,6 +1,6 @@
 # ForensIQ
 
-[![ForensIQ CI](https://github.com/OWNER/ForensIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/ForensIQ/actions/workflows/ci.yml)
+[![ForensIQ CI](https://github.com/samyak-ai16/ForensIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/samyak-ai16/ForensIQ/actions/workflows/ci.yml)
 
 **ForensIQ** is an AI-assisted digital evidence management and tamper-evident chain-of-custody platform built for live demonstration and security review.
 
@@ -33,5 +33,3 @@ Demo accounts created by `app.db.seed`:
 - `investigator@forensiq.lab` / `Investigator123!`
 - `supervisor@forensiq.lab` / `Supervisor123!`
 - `admin@forensiq.lab` / `Admin123!`
-
-> Update the CI badge URL (`OWNER/ForensIQ`) in this README to match your GitHub repository slug.

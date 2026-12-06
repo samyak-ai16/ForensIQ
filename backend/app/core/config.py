@@ -1,5 +1,6 @@
 """Application settings loaded from environment variables."""
 
+import os
 from functools import lru_cache
 
 from pydantic import Field, model_validator
@@ -36,7 +37,11 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     # Evidence Storage & Validation
-    EVIDENCE_STORAGE_DIR: str = "./storage/evidence"
+    EVIDENCE_STORAGE_DIR: str = Field(
+        default_factory=lambda: (
+            "/tmp/forensiq/evidence" if os.getenv("VERCEL") else "./storage/evidence"
+        )
+    )
     MAX_UPLOAD_BYTES: int = 25 * 1024 * 1024  # 25 MiB
     ALLOWED_CONTENT_TYPES: list[str] = Field(
         default_factory=lambda: [

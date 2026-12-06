@@ -30,3 +30,7 @@ backend/coverage.xml
 # IDE
 .vscode/
 .idea/
+
+# Hosting CLI state
+.netlify/
+.vercel/
