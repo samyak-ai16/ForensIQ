@@ -8,8 +8,8 @@ ForensIQ separates **algorithmic assistance** (highlighted in violet `#8B5CF6` i
 
 | Capability | Endpoint / Component | Model / Protocol |
 |---|---|---|
-| **Case-Scoped RAG Q&A** | `POST /api/v1/cases/{id}/ask` (`rag_service.py`) | Gemini `text-embedding-004` (768-d) + `gemini-2.5-flash` + `pgvector` |
-| **Case Summarization** | `POST /api/v1/cases/{id}/summarize` (`rag_service.py`) | `gemini-2.5-flash` grounded in case metadata, evidence hashes, notes, and text snippets |
+| **Case-Scoped RAG Q&A** | `POST /api/v1/cases/{id}/ask` (`rag_service.py`) | Gemini `gemini-embedding-001` (768-d) + `gemini-3.5-flash-lite` + `pgvector` |
+| **Case Summarization** | `POST /api/v1/cases/{id}/summarize` (`rag_service.py`) | `gemini-3.5-flash-lite` grounded in case metadata, evidence hashes, notes, and text snippets |
 | **Forensic Report Drafting** | `POST /api/v1/cases/{id}/report` (`report_service.py`) | LLM executive summary persisted in `ai_reports` + ReportLab PDF export |
 | **n8n Incident Enrichment** | `automation/n8n/forensiq_alert_workflow.json` | Webhook triggers `/cases/{id}/summarize` on integrity/ledger failures before sending Email/Slack/Telegram alerts |
 | **Read-Only MCP Tools** | `mcp_server/server.py`, `mcp_server/client.py` | Official Python MCP SDK (`MCPServer` 2.x over stdio) calling the FastAPI REST API |

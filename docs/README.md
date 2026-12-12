@@ -34,7 +34,7 @@
 | **Backend API** | Python 3.11+ (`Dockerfile` uses `3.11-slim`), FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, PyJWT, Passlib (`bcrypt==4.0.1`), ReportLab, `pypdf`, `httpx` |
 | **Database** | PostgreSQL 16 with `pgvector` (`vector(768)` column; SQLite `JSON` fallback in local unit tests) |
 | **Frontend** | React 18, Vite 5, TypeScript, Tailwind CSS, React Router v6, TanStack Query, Axios, React Hook Form + Zod, Recharts, `lucide-react` |
-| **AI & Automation** | Gemini REST API (`gemini-2.5-flash`, `text-embedding-004` via provider-agnostic `LLMService`), n8n (`n8nio/n8n`), Python MCP SDK 2.x (`MCPServer`) |
+| **AI & Automation** | Gemini REST API (`gemini-3.5-flash-lite`, `gemini-embedding-001` via provider-agnostic `LLMService`), n8n (`n8nio/n8n`), Python MCP SDK 2.x (`MCPServer`) |
 | **Testing & CI/CD** | `pytest` + `pytest-cov`, `ruff`, Vitest + React Testing Library + MSW, ESLint, Playwright, Docker Compose, GitHub Actions |
 
 ---
@@ -76,8 +76,8 @@ Seeded demo accounts (`backend/app/db/seed.py`):
 | `ALLOWED_CONTENT_TYPES` | `text/plain, text/csv, application/json, application/pdf, application/octet-stream, image/png, image/jpeg` | Permitted MIME types |
 | `LLM_PROVIDER` | `gemini` | Active `LLMService` provider |
 | `GEMINI_API_KEY` | `""` | Google Gemini API key |
-| `GEMINI_CHAT_MODEL` | `gemini-2.5-flash` | Chat/summarization model |
-| `GEMINI_EMBEDDING_MODEL` | `text-embedding-004` | 768-d embedding model |
+| `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` | Chat/summarization model |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | 768-d embedding model |
 | `AI_RATE_LIMIT_PER_MINUTE` | `20` | Sliding-window AI requests/min per user+IP |
 | `N8N_WEBHOOK_URL` | `""` | Target n8n webhook URL (silent no-op if blank) |
 | `N8N_WEBHOOK_SECRET` | `""` | Shared secret & HMAC-SHA256 signing key |

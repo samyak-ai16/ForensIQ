@@ -75,8 +75,8 @@ docker compose -f docker-compose.dev.yml up --build
 | `MAX_UPLOAD_BYTES` | `26214400` |
 | `LLM_PROVIDER` | `gemini` |
 | `GEMINI_API_KEY` | Google AI Studio key |
-| `GEMINI_CHAT_MODEL` | `gemini-2.5-flash` |
-| `GEMINI_EMBEDDING_MODEL` | `text-embedding-004` |
+| `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` |
 | `SEED_ON_START` | `true` for first demo boot, then set `false` |
 
 > **File Storage Warning (Ephemeral Disks):** Render's free web service and Railway's default container filesystem are **ephemeral**—uploaded evidence files stored on local disk are wiped on redeploy or spin-down, which causes subsequent `/evidence/{id}/verify` or `/download` calls to fail (`404 Stored evidence file is missing`). For persistent cloud storage, attach a **Render Persistent Disk / Railway Volume** mounted at `/app/storage/evidence`, or migrate `stream_save_and_hash` / `compute_file_sha256` in `backend/app/services/hashing.py` to an **S3-compatible bucket** (Cloudflare R2 free 10 GB tier, AWS S3, or Backblaze B2).
