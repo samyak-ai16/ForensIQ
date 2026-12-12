@@ -41,6 +41,20 @@ def create_app() -> FastAPI:
     application.include_router(dashboard.router, prefix=settings.API_V1_PREFIX)
 
     @application.get(
+        "/",
+        tags=["Health"],
+        summary="API service metadata and documentation links",
+    )
+    def root() -> dict[str, str]:
+        return {
+            "service": settings.APP_NAME,
+            "version": "0.1.0",
+            "docs": f"{settings.API_V1_PREFIX}/docs",
+            "openapi": f"{settings.API_V1_PREFIX}/openapi.json",
+            "health": f"{settings.API_V1_PREFIX}/health",
+        }
+
+    @application.get(
         f"{settings.API_V1_PREFIX}/health",
         tags=["Health"],
         summary="Service and database health check",
